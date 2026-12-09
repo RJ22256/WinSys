@@ -5,6 +5,7 @@
     ]>
 <resources>
     <string name="app_name">WinSys</string>
+    <string name="winsys_atrium_theme_description">Night-blue glow with warm accents (WinSys default)</string>
     <string name="run">Run</string>
     <string name="edit">Edit</string>
     <string name="remove">Remove</string>

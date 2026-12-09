@@ -48,6 +48,7 @@ public class PreloaderDialog {
     private final Activity activity;
     private Dialog dialog;
     private Bitmap artworkBitmap;
+    private Bitmap coverBitmap; // WinSys launch card, owned separately from the backdrop
     private volatile String theGamesDbRequestKey;
 
     public PreloaderDialog(Activity activity) {
@@ -162,9 +163,42 @@ public class PreloaderDialog {
         }
         launchScrim.setVisibility(hasArtwork ? View.VISIBLE : View.GONE);
         applyLaunchTextColors(hasArtwork);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            artworkView.setRenderEffect(hasArtwork
+                    ? android.graphics.RenderEffect.createBlurEffect(56f, 56f, android.graphics.Shader.TileMode.CLAMP) : null);
+        }
+        File coverFile = getLaunchCoverFile();
+        showLaunchCover(isUsableImageFile(coverFile) ? coverFile : artwork);
 
         if (!hasUserArtwork && !hasBanner && banner != null) {
             requestTheGamesDbBanner(launchTitleText, banner);
+        }
+    }
+
+    /** WinSys: the cover card in the middle of the launch screen (its own bitmap copy). */
+    private void showLaunchCover(File file) {
+        if (dialog == null) return;
+        View card = dialog.findViewById(R.id.LaunchCoverCard);
+        ImageView cover = dialog.findViewById(R.id.LaunchCover);
+        if (card == null || cover == null) return;
+        cover.setImageDrawable(null);
+        releaseCover();
+        if (isUsableImageFile(file)) coverBitmap = decodeArtwork(file);
+        card.setClipToOutline(true);
+        if (coverBitmap != null) {
+            cover.setImageBitmap(coverBitmap);
+            card.setVisibility(View.VISIBLE);
+        } else {
+            card.setVisibility(View.GONE);
+        }
+    }
+
+    private void releaseCover() {
+        if (coverBitmap != null) {
+            try {
+                if (!coverBitmap.isRecycled()) coverBitmap.recycle();
+            } catch (Exception ignored) {}
+            coverBitmap = null;
         }
     }
 
@@ -197,6 +231,9 @@ public class PreloaderDialog {
         releaseArtwork();
         artworkView.setImageDrawable(null);
         artworkView.setVisibility(View.GONE);
+        ImageView coverView = dialog.findViewById(R.id.LaunchCover);
+        if (coverView != null) coverView.setImageDrawable(null);
+        releaseCover();
         launchScrim.setVisibility(View.GONE);
         launchInfo.setVisibility(View.GONE);
         launchProgress.setVisibility(View.GONE);
@@ -384,6 +421,10 @@ public class PreloaderDialog {
         artworkView.setVisibility(View.VISIBLE);
         launchScrim.setVisibility(View.VISIBLE);
         applyLaunchTextColors(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            artworkView.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(56f, 56f, android.graphics.Shader.TileMode.CLAMP));
+        }
+        if (coverBitmap == null) showLaunchCover(artworkFile);
     }
 
     private Bitmap decodeArtwork(File file) {
@@ -438,11 +479,14 @@ public class PreloaderDialog {
             if (dialog != null) {
                 ImageView artworkView = dialog.findViewById(R.id.LaunchArtwork);
                 if (artworkView != null) artworkView.setImageDrawable(null);
+                ImageView coverView = dialog.findViewById(R.id.LaunchCover);
+                if (coverView != null) coverView.setImageDrawable(null);
                 dialog.dismiss();
             }
         } catch (Exception ignored) {}
         theGamesDbRequestKey = null;
         releaseArtwork();
+        releaseCover();
     }
 
     private void releaseArtwork() {

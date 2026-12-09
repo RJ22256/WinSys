@@ -47,6 +47,7 @@ enum class WinlatorThemeType(
     private val nameKey: String,
     private val descriptionId: Int
 ) {
+    ATRIUM("atrium", "Atrium", R.string.winsys_atrium_theme_description),
     WHITE("white", "White", R.string.ui_bright_surfaces_with_dark_text),
     BLACK("black", "Black", R.string.ui_balanced_dark_theme_default),
     AMOLED("amoled", "AMOLED", R.string.ui_pure_black_background_for_oled_displays),
@@ -58,19 +59,19 @@ enum class WinlatorThemeType(
     val description: String get() = uiStr(descriptionId)
 
     companion object {
-        fun fromId(id: String?): WinlatorThemeType = values().firstOrNull { it.id == id } ?: BLACK
+        fun fromId(id: String?): WinlatorThemeType = values().firstOrNull { it.id == id } ?: ATRIUM
     }
 }
 
 object WinlatorThemeManager {
     private const val PREF_KEY = "winlator_ui_theme"
-    private val currentState = mutableStateOf(WinlatorThemeType.BLACK)
+    private val currentState = mutableStateOf(WinlatorThemeType.ATRIUM)
     private var initialized = false
 
     private fun ensureInitialized(context: Context) {
         if (initialized) return
         val prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
-        currentState.value = WinlatorThemeType.fromId(prefs.getString(PREF_KEY, WinlatorThemeType.BLACK.id))
+        currentState.value = WinlatorThemeType.fromId(prefs.getString(PREF_KEY, WinlatorThemeType.ATRIUM.id))
         initialized = true
     }
 
@@ -96,6 +97,19 @@ object WinlatorThemeManager {
         currentState.value = theme
     }
 }
+
+// WinSys default: Atrium's night-blue surfaces with a warm peach accent.
+private val AtriumColors = darkColorScheme(
+    primary = Color(0xFFF2B68E), onPrimary = Color(0xFF2B1608),
+    primaryContainer = Color(0xFF3A2A4E), onPrimaryContainer = Color(0xFFFFE6D5),
+    secondary = Color(0xFFB9B4FF), onSecondary = Color(0xFF1B1846),
+    secondaryContainer = Color(0xFF262A58), onSecondaryContainer = Color(0xFFE2E0FF),
+    background = Color(0xFF070A1C), onBackground = Color(0xFFF4F2FB),
+    surface = Color(0xFF10142B), onSurface = Color(0xFFF4F2FB),
+    surfaceVariant = Color(0xFF1A1E3B), onSurfaceVariant = Color(0xFFA9ABC9),
+    outline = Color(0xFF3B3F66), outlineVariant = Color(0xFF262A4A),
+    error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
+)
 
 private val BlackColors = darkColorScheme(
     primary = Color(0xFFF4F4F6), onPrimary = Color(0xFF090A0D),
@@ -170,6 +184,7 @@ private val PurpleColors = darkColorScheme(
 )
 
 internal fun winlatorColorScheme(theme: WinlatorThemeType): ColorScheme = when (theme) {
+    WinlatorThemeType.ATRIUM -> AtriumColors
     WinlatorThemeType.WHITE -> WhiteColors
     WinlatorThemeType.BLACK -> BlackColors
     WinlatorThemeType.AMOLED -> AmoledColors

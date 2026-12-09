@@ -149,6 +149,12 @@ internal fun LibraryRoot(
         }
     }
 
+    if (landscape) {
+        // WinSys: Atrium-style home on tablets and other landscape screens.
+        AtriumHome(items, selectedShortcutPath, cb, showAddGames)
+        return
+    }
+
     if (landscape && visible.isNotEmpty() && !grid) {
         var menu by remember { mutableStateOf<LibraryItem?>(null) }
         LandscapePagerCore(
