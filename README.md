@@ -11,6 +11,7 @@
 
 <p align="center">
   <b><a href="https://github.com/RJ22256/WinSys/releases">Download</a></b> ·
+  <a href="#the-home-screen">Home screen</a> ·
   <a href="#install">Install</a> ·
   <a href="#shader-precompile">Shader precompile</a> ·
   <a href="#play-from-your-home-screen-with-gameporter">GamePorter</a> ·
@@ -67,6 +68,19 @@ Steam client, Box64/FEXCore, DXVK and VKD3D, Turnip and system Vulkan drivers, f
 </td>
 </tr>
 </table>
+
+## The home screen
+
+WinSys uses an **Atrium-style home** in landscape: one glowing night-blue screen with text tabs across the top.
+
+| Tab | What's there |
+|---|---|
+| **Library** | Your games as a cover carousel. The selected cover lifts, a blurred backdrop of its art fills the screen, and the **Play** button takes its colour from the cover. **Options** and **Details** sit next to it |
+| **All games** | Every game as a cover grid. Tap one to bring it up in the Library |
+| **Containers** | *"Which container?"*: pick a container like a profile to see only its games, or **All** |
+| **Essentials** | Chip, battery, display and storage at a glance, plus shortcuts to files, controls, Steam, containers and settings |
+
+Launching a game shows the same look: the cover card in the middle of a blurred backdrop, with the shader precompile status underneath. The **Atrium** colour theme is the default, so settings and every other screen match. Other themes are still in Settings.
 
 ## Install
 
