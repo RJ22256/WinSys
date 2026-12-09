@@ -3,6 +3,10 @@ name: Build WinSys
 on:
   workflow_dispatch:
   push:
+    # Docs-only changes don't need a new 560 MB build.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 permissions:
   contents: write
